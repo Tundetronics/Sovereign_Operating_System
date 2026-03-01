@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/capabilities.schema.json",
+  "identifier": "main-capability",
+  "description": "Capability for the main window",
+  "windows": ["main", "splashscreen"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-close",
+    "core:webview:allow-create-webview-window",
+    "shell:allow-open",
+    "shell:default"
+  ]
+}
