@@ -1,22 +1,92 @@
-@import "tailwindcss";
+ :root {
+  --neon: #00ffcc;
+  --dark: #0a0a0c;
+  --glass: rgba(20, 20, 25, 0.8);
+  --border: rgba(255, 255, 255, 0.1);
+}
 
 body {
-  background-color: #000;
-  margin: 0;
+  background-color: var(--dark);
+  color: #fff;
+  font-family: 'Segoe UI', Roboto, sans-serif;
   overflow: hidden;
 }
 
-/* Custom Scrollbar for the Glass Terminal */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+.container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 50% -20%, #1a2a2a, #0a0a0c);
 }
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+
+.glass-header {
+  padding: 1.5rem 3rem;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+
+.logo-section { display: flex; align-items: center; gap: 20px; }
+.logo-glow {
+  width: 50px; height: 50px; 
+  border-radius: 12px;
+  background: #000;
+  border: 1px solid var(--neon);
+  box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.5);
+.logo-glow img { width: 100%; height: 100%; object-fit: cover; }
+
+.brand-text { margin: 0; font-size: 1.4rem; letter-spacing: 3px; font-weight: 900; color: var(--neon); }
+.sub-brand { margin: 0; font-size: 0.7rem; letter-spacing: 1px; color: #888; }
+
+.status-badge {
+  padding: 6px 15px; border-radius: 50px; font-size: 0.7rem; font-weight: 800;
+  border: 1px solid currentColor;
 }
+.status-badge.online { color: var(--neon); box-shadow: inset 0 0 10px rgba(0, 255, 204, 0.1); }
+
+.main-viewport { flex: 1; padding: 3rem; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+
+.search-bar-module {
+  width: 100%; max-width: 800px; display: flex; gap: 15px; margin-bottom: 3rem;
+}
+
+.forge-input {
+  flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  padding: 1rem 2rem; border-radius: 12px; color: white; outline: none; transition: 0.3s;
+}
+.forge-input:focus { border-color: var(--neon); box-shadow: 0 0 20px rgba(0, 255, 204, 0.1); }
+
+.forge-btn {
+  background: var(--neon); color: black; border: none; padding: 0 2.5rem;
+  border-radius: 12px; font-weight: 900; cursor: pointer; transition: 0.3s;
+}
+.forge-btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+
+.asset-display-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 30px; width: 100%; max-width: 1200px;
+}
+
+.sovereign-card {
+  background: var(--glass); border: 1px solid var(--border); border-radius: 20px;
+  padding: 2rem; transition: 0.4s; position: relative;
+}
+.sovereign-card:hover { border-color: var(--neon); transform: translateY(-10px); }
+
+.asset-tag { color: var(--neon); font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; }
+.card-divider { height: 1px; background: var(--border); margin: 15px 0; }
+.sovereign-card h3 { margin: 0; font-size: 1.2rem; }
+.sovereign-card p { color: #aaa; font-size: 0.9rem; line-height: 1.6; }
+
+.deploy-action {
+  margin-top: 20px; width: 100%; padding: 12px; background: transparent;
+  border: 1px solid var(--neon); color: var(--neon); border-radius: 8px;
+  font-weight: 700; cursor: pointer; transition: 0.3s;
+}
+.deploy-action:hover { background: var(--neon); color: black; }

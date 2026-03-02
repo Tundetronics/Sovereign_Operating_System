@@ -24,3 +24,4 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 # Ensure the line above is clean, then add this:
 tokio = { version = "1", features = ["full"] }
+rusqlite = { version = "0.31.0", features = ["bundled"] }

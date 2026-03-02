@@ -1,6 +1,9 @@
-import { useState, useEffect } from "react";
+ import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
+
+// Dynamic Import with Fallback
+import logo from "./assets/logo.png";
 
 interface SovereignAsset {
   id: number;
@@ -9,71 +12,82 @@ interface SovereignAsset {
 }
 
 function App() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [terminalOutput, setTerminalOutput] = useState("=== SOVEREIGN OS KERNEL v1.0 ONLINE ===\n[*] Initializing Vault Connection...\n");
-  const [searchResults, setSearchResults] = useState<SovereignAsset[]>([]);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SovereignAsset[]>([]);
+  const [isKernelOnline, setIsKernelOnline] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // 1. Immediate UI Handshake
-    console.log("App Component Mounted");
-    
-    // 2. Signal Rust to close splash and show main
-    const bootSequence = async () => {
-      try {
-        await invoke('close_splashscreen');
-        setTerminalOutput(prev => prev + "[+] Visual Handshake Successful.\n[*] Ready for Project Inquiries...\n");
-      } catch (err) {
-        console.error("Boot Error:", err);
-      }
-    };
-
-    bootSequence();
+    handleSearch();
   }, []);
 
   const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
-    setTerminalOutput(`=== EXECUTING QUERY: '${searchQuery}' ===\n[*] Accessing Local SQLite Vault...\n`);
-    
+    setLoading(true);
     try {
-      // If your backend isn't ready, this might fail, so we wrap it tightly
-      const results = await invoke<SovereignAsset[]>("search_vault", { query: searchQuery });
-      setSearchResults(results || []);
-      setTerminalOutput(prev => prev + `[+] Results Found: ${results?.length || 0}\n`);
-    } catch (err) {
-      setTerminalOutput(prev => prev + `[!] KERNEL ERROR: ${err}\n`);
+      const res: SovereignAsset[] = await invoke("search_vault", { query });
+      setResults(res);
+      setIsKernelOnline(true);
+    } catch (error) {
+      console.error("Vault Access Error:", error);
+      setIsKernelOnline(false);
+    } finally {
+      setLoading(false);
     }
   };
 
+  const executeDeployment = (asset: SovereignAsset) => {
+    alert(`[!] DEPLOYING ASSET #${asset.id.toString().padStart(4, '0')}\n[+] ${asset.title}\n[*] Sovereign Protocol: 10/10 ACTIVE`);
+  };
+
   return (
-    <div className="container" style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <header style={{ padding: "20px", borderBottom: "1px solid #333" }}>
-        <h1 style={{ color: "#00ff00", margin: 0, fontSize: "1.5rem" }}>SOVEREIGN OS | OWO-NEXUS</h1>
+    <div className="container">
+      <header className="glass-header">
+        <div className="logo-section">
+          <div className="logo-glow">
+            <img src={logo} alt="ON" onError={(e) => (e.currentTarget.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=")} />
+          </div>
+          <div>
+            <h2 className="brand-text">SOVEREIGN OS</h2>
+            <p className="sub-brand">OWO-NEXUS INDUSTRIAL KERNEL</p>
+          </div>
+        </div>
+        <div className={`status-badge ${isKernelOnline ? "online" : "offline"}`}>
+          {isKernelOnline ? "KERNEL ACTIVE" : "KERNEL ERROR"}
+        </div>
       </header>
 
-      <main style={{ flex: 1, padding: "20px" }}>
-        <div className="terminal-window" style={{ background: "#000", color: "#00ff00", padding: "15px", borderRadius: "5px", border: "1px solid #222", marginBottom: "20px", fontFamily: "monospace", minHeight: "200px", whiteSpace: "pre-wrap" }}>
-          {terminalOutput}
-        </div>
-
-        <div className="search-bar" style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-          <input 
-            type="text" 
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            placeholder="Enter Project ID..."
-            style={{ flex: 1, padding: "12px", background: "#111", border: "1px solid #333", color: "#fff" }}
+      <main className="main-viewport">
+        <div className="search-bar-module">
+          <input
+            className="forge-input"
+            placeholder="Search the 10,000 Projects..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
           />
-          <button onClick={handleSearch} style={{ padding: "12px 24px", background: "#00ff00", color: "#000", border: "none", cursor: "pointer", fontWeight: "bold" }}>EXECUTE</button>
+          <button className="forge-btn" onClick={handleSearch} disabled={loading}>
+            {loading ? "SEARCHING..." : "FORGE"}
+          </button>
         </div>
 
-        <div className="results-grid">
-          {searchResults && searchResults.map((asset) => (
-            <div key={asset.id} className="asset-card" style={{ padding: "15px", border: "1px solid #333", borderRadius: "5px", marginTop: "10px" }}>
-              <h3 style={{ color: "#00ff00" }}>{asset.title}</h3>
-              <p style={{ color: "#ccc" }}>{asset.content}</p>
-            </div>
-          ))}
+        <div className="asset-display-grid">
+          {results.length > 0 ? (
+            results.map((asset) => (
+              <div className="sovereign-card" key={asset.id}>
+                <div className="card-header">
+                  <span className="asset-tag">ID_{asset.id.toString().padStart(4, "0")}</span>
+                </div>
+                <h3>{asset.title}</h3>
+                <div className="card-divider"></div>
+                <p>{asset.content}</p>
+                <button className="deploy-action" onClick={() => executeDeployment(asset)}>
+                  DEPLOY ASSET
+                </button>
+              </div>
+            ))
+          ) : (
+            <div className="empty-state">No assets located in this quadrant.</div>
+          )}
         </div>
       </main>
     </div>
